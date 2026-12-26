@@ -4,12 +4,12 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SideMenu from "../components/SideMenu.astro";
 
-const { title, description } = Astro.props;
-
 interface Props {
   title: string;
   description: string;
 }
+
+const { title, description } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,10 +23,10 @@ interface Props {
     <title>{title}</title>
     <!-- Google -->
     <script
-      type="text/javascript"
+      async
       src="https://www.googletagmanager.com/gtag/js?id=G-SN8CYWJ1LY"
     ></script>
-    <script type="text/javascript">
+    <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
@@ -61,14 +61,16 @@ interface Props {
         const baseUrl = currentUrl.split("#")[0];
 
         const isAtTop = window.scrollY === 0;
-        const currentAnchor = window.location.hash.replace("#", "");
+        const hashAnchor =
+          window.location.hash.replace("#", "") || currentAnchor;
 
         const cleanBaseUrl = isEnglish ? baseUrl.replace("/en", "") : baseUrl;
-
         const newLangPrefix = isEnglish ? "" : "en";
-        const newUrl = isAtTop
-          ? `${cleanBaseUrl}${newLangPrefix}`
-          : `${cleanBaseUrl}${newLangPrefix}#${currentAnchor}`;
+
+        const newUrl =
+          isAtTop || !hashAnchor
+            ? `${cleanBaseUrl}${newLangPrefix}`
+            : `${cleanBaseUrl}${newLangPrefix}#${hashAnchor}`;
 
         window.location.href = newUrl;
       }
@@ -77,34 +79,34 @@ interface Props {
       button?.addEventListener("click", redirect);
     </script>
   </head>
-  <main>
-    <body class="px-4">
-      <Header />
+  <body class="px-4">
+    <Header />
+    <main>
       <slot />
-      <Footer />
-    </body>
-  </main>
-  <SideMenu />
-  <style is:global>
-    :root {
-      color-scheme: dark light;
-    }
-    html {
-      font-family: "poppins", system-ui, sans-serif;
-      scroll-behavior: smooth;
-    }
-    body {
-      background: radial-gradient(#000 10%, #000 40%, #63e 190%);
-      display: flex;
-      color: white;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
+    </main>
+    <Footer />
+    <SideMenu />
+    <style is:global>
+      :root {
+        color-scheme: dark light;
       }
-    }
-  </style>
+      html {
+        font-family: "poppins", system-ui, sans-serif;
+        scroll-behavior: smooth;
+      }
+      body {
+        background: radial-gradient(#000 10%, #000 40%, #63e 190%);
+        display: flex;
+        color: white;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </body>
 </html>

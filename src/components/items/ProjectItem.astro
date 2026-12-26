@@ -1,29 +1,20 @@
 ---
 import Website from "../icons/Website.astro";
 import Carousel from "./Carousel.astro";
+import { TECHNOLOGIES, type TechnologyKey } from "../../data/technologies";
 
 interface Props {
   title: string;
   description: string;
   link: string;
-  tags: {
-    name: string;
-    svg: string;
-    class: string;
-  }[];
+  tags: readonly TechnologyKey[] | TechnologyKey[];
   image?: string;
-  images?: string[];
+  images?: readonly string[] | string[];
 }
 
-const {
-  title,
-  description,
-  link,
-  tags,
-  image,
-  images,
-} = Astro.props;
-const slides = images?.length ? images : image ? [image] : [];
+const { title, description, link, tags, image, images } = Astro.props;
+
+const slides = images?.length ? [...images] : image ? [image] : [];
 ---
 
 <article class="py-5">
@@ -45,19 +36,26 @@ const slides = images?.length ? images : image ? [image] : [];
     {description}
   </p>
   <ul class="text-base font-normal opacity-80 flex-wrap gap-y-2 flex flex-row lg:gap-x-4 gap-x-3 py-5">
-    {tags.map((tag) => (
-      <li>
-        <span class={`flex gap-x-2 rounded-full text-xl ${tag.class}`}>
-          <span set:html={tag.svg} />
-          {tag.name}
-        </span>
-      </li>
-    ))}
+    {tags.map((tagKey) => {
+      const tech = TECHNOLOGIES[tagKey];
+      if (!tech) return null;
+
+      return (
+        <li>
+          <span
+            class={`inline-flex items-center gap-x-2 rounded-full text-xl ${tech.class}`}
+          >
+            <img
+              src={tech.asset.src}
+              alt={tech.name}
+              class="size-5 shrink-0 object-contain"
+              loading="lazy"
+            />
+            <span>{tech.name}</span>
+          </span>
+        </li>
+      );
+    })}
   </ul>
-  {slides.length > 0 && (
-    <Carousel
-      images={slides}
-      title={title}
-    />
-  )}
+  {slides.length > 0 && <Carousel images={slides} title={title} />}
 </article>
