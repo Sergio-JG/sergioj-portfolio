@@ -8,19 +8,11 @@ interface Props {
 const { date, type, description } = Astro.props;
 ---
 
-<div
-  class="absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -start-1.5 border border-white dark:border-gray-900 dark:bg-gray-700"
->
-</div>
-<time
-  class="mb-1 text-sm font-normal leading-none text-purple-400 dark:text-gray-500"
-  >{date}
+<div class="absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -inset-s-1.5 border border-white dark:border-gray-900 dark:bg-gray-700"></div>
+<time class="mb-1 text-sm font-normal leading-none text-purple-400 dark:text-gray-500">
+  {date}
 </time>
-<h3 class="text-lg font-semibold text-green-400 dark:text-white">
-  {type}
-</h3>
-<p
-  class="text-base font-normal text-white-500 dark:text-white-400 opacity-80 text-pretty"
->
+<h3 class="text-lg font-semibold text-green-400 dark:text-white">{type}</h3>
+<p class="text-base font-normal text-white-500 dark:text-white-400 opacity-80 text-pretty">
   {description}
 </p>

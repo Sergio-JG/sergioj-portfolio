@@ -12,14 +12,22 @@ import Social from "./icons/Social.astro";
   });
 </script>
 
-<div class="flex flex-row gap-2">
-  <FitContainer>
-    <p class="text-xs lg:text-sm">sergiojbusiness@hotmail.com</p>
-  </FitContainer>
-  <Social href="mailto:sergiojbusiness@hotmail.com">
-    <Email class="size-5" />
-  </Social>
-  <Social id="copyClick">
-    <CopyIcon class="size-5" />
-  </Social>
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+  <div class="flex flex-row gap-2">
+    <FitContainer>
+      <p class="text-xs lg:text-sm">sergiojbusiness@hotmail.com</p>
+    </FitContainer>
+    <Social href="mailto:sergiojbusiness@hotmail.com">
+      <Email class="size-5" />
+    </Social>
+    <Social id="copyClick">
+      <CopyIcon class="size-5" />
+    </Social>
+  </div>
+  <a
+    href="tel:+34689179479"
+    class="text-xs text-gray-300/80 underline underline-offset-2 lg:text-sm"
+  >
+    +34 689 179 479
+  </a>
 </div>

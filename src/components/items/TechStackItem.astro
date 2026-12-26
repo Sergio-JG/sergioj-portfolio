@@ -1,172 +1,93 @@
 ---
-import {
-  FRONT,
-  BACK,
-  DB,
-  FRAMEWORKS,
-  VERSION_CONTROL,
-  INTEGRATION,
-  CLOUD,
-  CMS,
-} from "../../i18n/translation";
-
+import { TECHNOLOGIES, type TechnologyKey } from "../../data/technologies";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils";
+
+interface TechEntry {
+  key: TechnologyKey;
+  suffix?: string;
+}
+
+interface SectionConfig {
+  title: string;
+  headingClass: string;
+  listClass: string;
+  items: TechEntry[];
+}
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+
+const sections: SectionConfig[] = [
+  {
+    title: "Front",
+    headingClass: "pb-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2",
+    items: [{ key: "REACT" }, { key: "TYPESCRIPT" }, { key: "JAVASCRIPT" }],
+  },
+  {
+    title: "Back",
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "JAVA" }, { key: "PHP" }, { key: "SPRING" }],
+  },
+  {
+    title: "Cloud",
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "AWS", suffix: "(RDS, S3, Lambda)" }],
+  },
+  {
+    title: t("tech_stack_database"),
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "MYSQL" }, { key: "POSTGRESQL" }],
+  },
+  {
+    title: t("tech_stack_version_control"),
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "GIT" }, { key: "GITHUB" }],
+  },
+  {
+    title: t("tech_stack_integration"),
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "SONAR" }, { key: "JENKINS" }],
+  },
+  {
+    title: "CMS",
+    headingClass: "py-5",
+    listClass: "flex flex-row flex-wrap lg:gap-x-4 gap-x-3 gap-y-2 py-2",
+    items: [{ key: "WORDPRESS" }, { key: "ELEMENTOR" }, { key: "WOOCOMMERCE" }],
+  },
+];
 ---
 
-<section>
-  <h3 class="pb-5">Front</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3">
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${FRONT.REACT.class}`}>
-        <span set:html={FRONT.REACT.svg} />
-        {FRONT.REACT.name}
-      </span>
-    </li>
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${FRONT.TYPESCRIPT.class}`}
-      >
-        <span set:html={FRONT.TYPESCRIPT.svg} />
-        {FRONT.TYPESCRIPT.name}
-      </span>
-    </li>
-
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${FRONT.JAVASCRIPT.class}`}
-      >
-        <span set:html={FRONT.JAVASCRIPT.svg} />
-        {FRONT.JAVASCRIPT.name}
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">Back</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${BACK.JAVA.class}`}>
-        <span set:html={BACK.JAVA.svg} />
-        {BACK.JAVA.name}
-      </span>
-    </li>
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${BACK.PHP.class}`}>
-        <span set:html={BACK.PHP.svg} />
-        {BACK.PHP.name}
-      </span>
-    </li>
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${FRAMEWORKS.SPRING.class}`}
-      >
-        <span set:html={FRAMEWORKS.SPRING.svg} />
-        {FRAMEWORKS.SPRING.name}
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">Cloud</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${CLOUD.AWS.class}`}>
-        <span set:html={CLOUD.AWS.svg} />
-        {CLOUD.AWS.name} (RDS, S3, Lambda)
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">{t("tech_stack_database")}</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${DB.MYSQL.class}`}>
-        <span set:html={DB.MYSQL.svg} />
-        {DB.MYSQL.name}
-      </span>
-    </li>
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${DB.POSTGRESQL.class}`}>
-        <span set:html={DB.POSTGRESQL.svg} />
-        {DB.POSTGRESQL.name}
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">{t("tech_stack_version_control")}</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${VERSION_CONTROL.GIT.class}`}
-      >
-        <span set:html={VERSION_CONTROL.GIT.svg} />
-        {VERSION_CONTROL.GIT.name}
-      </span>
-    </li>
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${VERSION_CONTROL.GITHUB.class}`}
-      >
-        <span set:html={VERSION_CONTROL.GITHUB.svg} />
-        {VERSION_CONTROL.GITHUB.name}
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">{t("tech_stack_integration")}</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${INTEGRATION.SONAR.class}`}
-      >
-        <span set:html={INTEGRATION.SONAR.svg} />
-        {INTEGRATION.SONAR.name}
-      </span>
-    </li>
-    <li>
-      <span
-        class={`flex gap-x-2 rounded-full text-l ${INTEGRATION.JENKINS.class}`}
-      >
-        <span set:html={INTEGRATION.JENKINS.svg} />
-        {INTEGRATION.JENKINS.name}
-      </span>
-    </li>
-  </ul>
-</section>
-
-<section>
-  <h3 class="py-5">CMS</h3>
-  <ul class="flex flex-row lg:gap-x-4 gap-x-3 py-2">
-    <li>
-      <span class={`flex gap-x-2 rounded-full text-l ${CMS.WORDPRESS.class}`}>
-        <span set:html={CMS.WORDPRESS.svg} />
-        {CMS.WORDPRESS.name}
-      </span>
-      <li>
-        <span class={`flex gap-x-2 rounded-full text-l ${CMS.ELEMENTOR.class}`}>
-          <span set:html={CMS.ELEMENTOR.svg} />
-          {CMS.ELEMENTOR.name}
-        </span>
-      </li>
-      <li>
-        <span
-          class={`flex gap-x-2 rounded-full text-l ${CMS.WOOCOMMERCE.class}`}
-        >
-          <span set:html={CMS.WOOCOMMERCE.svg} />
-          {CMS.WOOCOMMERCE.name}
-        </span>
-      </li>
-    </li>
-  </ul>
-</section>
+{sections.map((section) => (
+  <section>
+    <h3 class={section.headingClass}>{section.title}</h3>
+    <ul class={section.listClass}>
+      {section.items.map(({ key, suffix }) => {
+        const tech = TECHNOLOGIES[key];
+        return (
+          <li>
+            <span
+              class={`inline-flex items-center gap-x-2 rounded-full text-lg ${tech.class}`}
+            >
+              <img
+                src={tech.asset.src}
+                alt={tech.name}
+                class="size-5 shrink-0 object-contain"
+                loading="lazy"
+              />
+              <span>
+                {tech.name}
+                {suffix ? ` ${suffix}` : ""}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+))}

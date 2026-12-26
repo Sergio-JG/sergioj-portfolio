@@ -1,0 +1,303 @@
+---
+import { getLangFromUrl } from "../../i18n/utils";
+
+interface Props {
+  images: string[];
+  title: string;
+}
+
+const { images, title } = Astro.props;
+const es = getLangFromUrl(Astro.url) === "es";
+const t = es
+  ? {
+      shot: "Captura",
+      of: "de",
+      prev: "Imagen anterior",
+      next: "Imagen siguiente",
+      go: "Ver imagen",
+      pause: "Pausar carrusel",
+      play: "Reanudar carrusel",
+    }
+  : {
+      shot: "Screenshot",
+      of: "of",
+      prev: "Previous image",
+      next: "Next image",
+      go: "Show image",
+      pause: "Pause slideshow",
+      play: "Resume slideshow",
+    };
+const many = images.length > 1;
+const arrow =
+  "absolute top-1/2 -translate-y-1/2 grid size-10 place-items-center rounded-full border border-purple-400/40 bg-black/55 text-white backdrop-blur transition hover:bg-purple-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100";
+---
+
+<project-carousel
+  class="block"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={title}
+>
+  <div class="group relative overflow-hidden">
+    <div
+      data-track
+      tabindex={many ? 0 : undefined}
+      style="aspect-ratio: 16 / 9"
+      class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-400"
+    >
+      {images.map((src, i) => (
+        <img
+          src={src}
+          alt={`${t.shot} ${i + 1} ${t.of} ${title}`}
+          loading="eager"
+          decoding="async"
+          class="h-full w-full shrink-0 snap-center snap-always object-cover"
+        />
+      ))}
+    </div>
+
+    {many && (
+      <>
+        <button
+          type="button"
+          data-prev
+          aria-label={t.prev}
+          class={`${arrow} left-3`}
+        >
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-next
+          aria-label={t.next}
+          class={`${arrow} right-3`}
+        >
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </>
+    )}
+  </div>
+
+  {many && (
+    <div class="mt-3 flex items-center justify-center">
+      {images.map((_, i) => (
+        <button
+          type="button"
+          data-dot
+          aria-label={`${t.go} ${i + 1}`}
+          aria-current={i === 0 ? "true" : "false"}
+          class="group/dot p-1.5"
+        >
+          <span class="block h-2 w-2 rounded-full bg-purple-400/35 transition-all group-aria-[current=true]/dot:w-7 group-aria-[current=true]/dot:bg-purple-400 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-purple-300 motion-reduce:transition-none" />
+        </button>
+      ))}
+      <button
+        type="button"
+        data-toggle
+        data-pause-label={t.pause}
+        data-play-label={t.play}
+        aria-label={t.pause}
+        aria-pressed="false"
+        class="ml-2 grid size-8 place-items-center rounded-full text-white/80 transition hover:bg-purple-400/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400"
+      >
+        <svg data-pause-icon class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 5h4v14H7zm6 0h4v14h-4z" />
+        </svg>
+        <svg data-play-icon class="size-4 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+    </div>
+  )}
+</project-carousel>
+
+<script>
+  class ProjectCarousel extends HTMLElement {
+    private dispose: (() => void) | undefined;
+
+    connectedCallback() {
+      if (this.dataset.ready) return;
+
+      const track = this.querySelector<HTMLElement>("[data-track]")!;
+      const dots = [...this.querySelectorAll<HTMLButtonElement>("[data-dot]")];
+      if (dots.length < 2) return;
+      this.dataset.ready = "true";
+
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const current = () => Math.round(track.scrollLeft / track.clientWidth);
+      const goTo = (i: number) => {
+        const index = (i + dots.length) % dots.length;
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        track.scrollTo({
+          left: index * track.clientWidth,
+          behavior: reduce ? "auto" : "smooth",
+        });
+      };
+
+      const toggle = this.querySelector<HTMLButtonElement>("[data-toggle]");
+      const pauseIcon = toggle?.querySelector<SVGElement>("[data-pause-icon]");
+      const playIcon = toggle?.querySelector<SVGElement>("[data-play-icon]");
+      let timer: number | undefined;
+      let hovering = false;
+      let focused = false;
+      let userPaused = false;
+      let inView = typeof IntersectionObserver === "undefined";
+      const motionPreference = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
+
+      const stopAutoplay = () => {
+        if (timer !== undefined) {
+          window.clearInterval(timer);
+          timer = undefined;
+        }
+      };
+      const syncAutoplay = () => {
+        stopAutoplay();
+        if (
+          userPaused ||
+          hovering ||
+          focused ||
+          !inView ||
+          document.hidden ||
+          motionPreference.matches
+        ) {
+          return;
+        }
+        timer = window.setInterval(() => goTo(current() + 1), 5500);
+      };
+
+      this.querySelector("[data-prev]")?.addEventListener("click", () =>
+        goTo(current() - 1),
+        options,
+      );
+      this.querySelector("[data-next]")?.addEventListener("click", () =>
+        goTo(current() + 1),
+        options,
+      );
+      dots.forEach((dot, i) =>
+        dot.addEventListener("click", () => goTo(i), options),
+      );
+      toggle?.addEventListener(
+        "click",
+        () => {
+          userPaused = !userPaused;
+          toggle.setAttribute("aria-pressed", String(userPaused));
+          toggle.setAttribute(
+            "aria-label",
+            userPaused
+              ? (toggle.dataset.playLabel ?? "")
+              : (toggle.dataset.pauseLabel ?? ""),
+          );
+          pauseIcon?.classList.toggle("hidden", userPaused);
+          playIcon?.classList.toggle("hidden", !userPaused);
+          syncAutoplay();
+        },
+        options,
+      );
+
+      track.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        goTo(current() + (e.key === "ArrowRight" ? 1 : -1));
+      }, options);
+
+      track.addEventListener(
+        "scroll",
+        () => {
+          const active = current();
+          dots.forEach((dot, i) =>
+            dot.setAttribute("aria-current", String(i === active)),
+          );
+        },
+        { passive: true, signal: controller.signal },
+      );
+
+      this.addEventListener(
+        "mouseenter",
+        () => {
+          hovering = true;
+          syncAutoplay();
+        },
+        options,
+      );
+      this.addEventListener(
+        "mouseleave",
+        () => {
+          hovering = false;
+          syncAutoplay();
+        },
+        options,
+      );
+      this.addEventListener(
+        "focusin",
+        () => {
+          focused = true;
+          syncAutoplay();
+        },
+        options,
+      );
+      this.addEventListener(
+        "focusout",
+        (event) => {
+          if (
+            event.relatedTarget instanceof Node &&
+            this.contains(event.relatedTarget)
+          ) {
+            return;
+          }
+          focused = false;
+          syncAutoplay();
+        },
+        options,
+      );
+      document.addEventListener("visibilitychange", syncAutoplay, options);
+      motionPreference.addEventListener("change", syncAutoplay, options);
+
+      const observer =
+        typeof IntersectionObserver === "undefined"
+          ? undefined
+          : new IntersectionObserver(([entry]) => {
+              inView = entry.isIntersecting;
+              syncAutoplay();
+            });
+      observer?.observe(this);
+      syncAutoplay();
+
+      this.dispose = () => {
+        stopAutoplay();
+        observer?.disconnect();
+        controller.abort();
+      };
+    }
+
+    disconnectedCallback() {
+      this.dispose?.();
+      this.dispose = undefined;
+      delete this.dataset.ready;
+    }
+  }
+
+  customElements.define("project-carousel", ProjectCarousel);
+</script>

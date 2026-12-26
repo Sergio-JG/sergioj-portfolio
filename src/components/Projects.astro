@@ -6,9 +6,9 @@ import { getLangFromUrl } from "../i18n/utils";
 const lang = getLangFromUrl(Astro.url);
 ---
 
-{
-  (lang === "es"
-    ? project_dictionary.PROJECT_ES
-    : project_dictionary.PROJECT_EN
-  ).map((project) => <ProjectItem {...project} github={project.github ?? ""} />)
-}
+{(lang === "es"
+  ? project_dictionary.PROJECT_ES
+  : project_dictionary.PROJECT_EN
+).map((project) => (
+  <ProjectItem {...project} />
+))}
